@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Residuos Tocumen</title>
+    <!-- Incluir Tailwind CSS para un diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Definir una fuente para la presentación */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Ocultar el scrollbar para una apariencia más limpia */
+        body::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 p-4 sm:p-8">
+
+    <!-- Contenedor principal de la aplicación -->
+    <div class="max-w-4xl mx-auto bg-white rounded-3xl shadow-xl p-6 sm:p-10">
+
+        <!-- Título del dashboard -->
+        <h1 class="text-3xl sm:text-4xl font-bold text-center text-teal-600 mb-2">Dashboard de Gestión de Residuos</h1>
+        <p class="text-center text-lg text-gray-500 mb-8">Corregimiento de Tocumen</p>
+
+        <!-- Leyenda de colores -->
+        <div class="flex flex-wrap justify-center items-center gap-4 mb-8">
+            <div class="flex items-center">
+                <span class="w-4 h-4 bg-green-500 rounded-full mr-2"></span>
+                <span class="text-sm font-medium text-gray-600">Vacío / Bajo (< 50%)</span>
+            </div>
+            <div class="flex items-center">
+                <span class="w-4 h-4 bg-yellow-500 rounded-full mr-2"></span>
+                <span class="text-sm font-medium text-gray-600">Medio Lleno (50-80%)</span>
+            </div>
+            <div class="flex items-center">
+                <span class="w-4 h-4 bg-red-500 rounded-full mr-2"></span>
+                <span class="text-sm font-medium text-gray-600">Lleno / Urgente (> 80%)</span>
+            </div>
+        </div>
+
+        <!-- Contenedor del "mapa" o la cuadrícula de contenedores -->
+        <div id="grid-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <!-- Los contenedores se generarán aquí con JavaScript -->
+        </div>
+
+        <!-- Área de estado y notificaciones -->
+        <div class="mt-8 bg-gray-50 rounded-2xl p-4 shadow-inner">
+            <h2 class="text-xl font-semibold text-gray-700 mb-2">Estado del Sistema</h2>
+            <p id="status-message" class="text-sm text-gray-600">Cargando datos...</p>
+        </div>
+
+    </div>
+
+    <script>
+        // Esperar a que el DOM esté completamente cargado antes de ejecutar el script
+        document.addEventListener('DOMContentLoaded', () => {
+            const gridContainer = document.getElementById('grid-container');
+            const statusMessage = document.getElementById('status-message');
+
+            // Número de contenedores a simular
+            const numContainers = 20;
+            const containers = [];
+
+            // Generar los elementos HTML de los contenedores
+            for (let i = 0; i < numContainers; i++) {
+                const containerDiv = document.createElement('div');
+                containerDiv.id = `container-${i + 1}`;
+                containerDiv.className = 'w-full h-24 flex flex-col items-center justify-center rounded-xl transition-colors duration-500 ease-in-out shadow-md text-white font-bold p-2 text-center';
+                containerDiv.innerHTML = `<span class="text-sm">Contenedor #${i + 1}</span><span class="text-2xl mt-1">%</span>`;
+                gridContainer.appendChild(containerDiv);
+                containers.push(containerDiv);
+            }
+
+            // Función para actualizar el estado de un contenedor individualmente
+            const updateContainer = (container) => {
+                // Simular un nivel de llenado aleatorio entre 0 y 100
+                const fillLevel = Math.floor(Math.random() * 101);
+
+                // Remover todas las clases de color antes de añadir la nueva
+                container.classList.remove('bg-green-500', 'bg-yellow-500', 'bg-red-500', 'bg-gray-400');
+                
+                // Determinar el color y el mensaje basado en el nivel de llenado
+                let colorClass;
+                if (fillLevel > 80) {
+                    colorClass = 'bg-red-500'; // Lleno, requiere atención urgente
+                } else if (fillLevel > 50) {
+                    colorClass = 'bg-yellow-500'; // Medio lleno, monitorear
+                } else {
+                    colorClass = 'bg-green-500'; // Vacío o bajo
+                }
+
+                // Añadir la clase de color y actualizar el texto
+                container.classList.add(colorClass);
+                container.querySelector('span:last-child').textContent = `${fillLevel}%`;
+            };
+
+            // Función principal para actualizar todos los contenedores
+            const updateAllContainers = () => {
+                containers.forEach(container => updateContainer(container));
+                
+                // Actualizar el mensaje de estado con la hora actual
+                const now = new Date();
+                statusMessage.textContent = `Datos actualizados por última vez: ${now.toLocaleTimeString()}`;
+            };
+
+            // Iniciar la primera actualización
+            updateAllContainers();
+
+            // Configurar el intervalo para actualizar los datos cada 5 segundos
+            setInterval(updateAllContainers, 5000);
+        });
+    </script>
+
+</body>
+</html>
